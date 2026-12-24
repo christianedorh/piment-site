@@ -38,11 +38,13 @@ const menu = $('#menu'), burger = $('#burger');
 burger.addEventListener('click', () => {
   const open = menu.classList.toggle('open');
   burger.setAttribute('aria-expanded', open);
+  burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
   document.body.classList.toggle('locked', open);
 });
 menu.addEventListener('click', e => {
   if (e.target.closest('a')) {
     menu.classList.remove('open'); burger.setAttribute('aria-expanded', false);
+    burger.setAttribute('aria-label', 'Ouvrir le menu');
     document.body.classList.remove('locked');
   }
 });
@@ -113,17 +115,36 @@ addEventListener('resize', () => { sizeHs(); moveHs(); });
 addEventListener('scroll', moveHs, { passive: true });
 addEventListener('load', () => { sizeHs(); moveHs(); });
 sizeHs();
+/* keyboard: scroll the page to the item that takes the focus */
+track.addEventListener('focusin', e => {
+  if (!desktop.matches || !e.target.matches(':focus-visible')) return;
+  const el = e.target.closest('.work, .hs-end'), max = track.scrollWidth - innerWidth;
+  if (max <= 0) return;
+  const x = Math.min(Math.max(el.offsetLeft - (innerWidth - el.offsetWidth) / 2, 0), max);
+  scrollTo({ top: hs.offsetTop + x / max * (hs.offsetHeight - innerHeight), behavior: 'instant' });
+  moveHs();
+});
 
 /* lightbox */
 const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
-$$('.work').forEach(w => w.addEventListener('click', () => {
+let zoomed = null;
+const openLb = w => {
   lbImg.src = w.dataset.full;
   lbImg.alt = $('img', w).alt;
   lbCap.textContent = $('figcaption', w).childNodes[1].textContent.trim();
   lb.hidden = false; document.body.classList.add('locked');
-}));
-const closeLb = () => { lb.hidden = true; document.body.classList.remove('locked'); };
+  zoomed = w; $('#lbClose').focus();
+};
+$$('.work').forEach(w => {
+  w.tabIndex = 0;
+  w.setAttribute('role', 'button');
+  w.setAttribute('aria-label', 'Agrandir : ' + $('img', w).alt);
+  w.addEventListener('click', () => openLb(w));
+  w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(w); } });
+});
+const closeLb = () => { lb.hidden = true; document.body.classList.remove('locked'); zoomed.focus({ preventScroll: true }); };
 $('#lbClose').addEventListener('click', closeLb);
+lb.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); }); /* a single button: the focus stays on it */
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
 
