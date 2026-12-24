@@ -124,11 +124,12 @@ h2 em{color:var(--red)}
 
 /* horizontal portfolio */
 .hscroll{position:relative;background:var(--ink);color:#fff}
-.hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,4vh,48px)}
+.hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;overflow:clip;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,4vh,48px)}
 .hs-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
 .hs-head h2{font-size:clamp(2.2rem,4.6vw,4.2rem)}
 .hs-track{display:flex;gap:clamp(20px,3vw,48px);padding-inline:var(--gut);will-change:transform;align-items:flex-end}
 .work{flex:none;cursor:zoom-in}
+.work:focus-visible{outline:2px solid #fff;outline-offset:6px}
 .wi{overflow:hidden}
 .work img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease),filter .6s;filter:grayscale(.15)}
 .work:hover img{transform:scale(1.05);filter:none}
@@ -254,8 +255,8 @@ fieldset{border:0}
   .xp p{display:none}
 }
 @media(max-width:860px){
-  .menu{position:fixed;inset:0;background:var(--cream);flex-direction:column;justify-content:center;gap:1.8rem;font-size:1.1rem;transform:translateY(-100%);transition:transform .6s var(--ease);z-index:-1}
-  .menu.open{transform:none}
+  .menu{position:fixed;inset:0;background:var(--cream);flex-direction:column;justify-content:center;gap:1.8rem;font-size:1.1rem;transform:translateY(-100%);visibility:hidden;transition:transform .6s var(--ease),visibility .6s;z-index:-1}
+  .menu.open{transform:none;visibility:visible}
   .burger{display:block}
   .logo img{height:38px}
   .hero-top,.sec-head,.studio,.contact-grid{grid-template-columns:1fr}
